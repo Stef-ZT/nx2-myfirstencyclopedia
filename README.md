@@ -5,8 +5,8 @@
 An unofficial way to play the 1996 children's encyclopedia **My First Encyclopedia** (German edition:
 **LexiKIDS Kinderlexikon**) by Knowledge Adventure on a Nintendo Switch 2 that runs homebrew (`.nro`).
 
-**You need your own disc.** This project contains no part of the original program or its data. At start it reads
-everything from an image of your disc: the tree house, the presenters, the movies, the art room and Paint.
+**You need your own disc. This project contains no game files.** At start it reads everything from an image of
+your disc: the tree house, the presenters, the movies, the art room and Paint.
 
 ## Install
 1. Download `myfirstencyclopedia-nx2.zip` from the [Releases](../../releases) page.
@@ -68,11 +68,12 @@ BIN=out/linux-interp/lexikids LK_BASE=/work/port/out/disc SHOTS=shots tools/run_
 GitHub Actions builds the nro on every push (`.github/workflows/build.yml`, download under the run's artifacts).
 
 ## Credits
-Made by **Stef-ZT** together with **Claude Code** (Anthropic's AI coding assistant), which wrote most of the code:
-the x86 and Windows 3.1 emulation, the disc image reader and the Switch 2 port.
+- Made by Stef-ZT with [Claude Code](https://claude.com/claude-code) (Anthropic).
+- [ounce-devkit](https://pkg.ouncebrew.org): kaiHEN, libounce and OunceVK, on top of devkitPro.
+- DejaVu fonts for the text. Full list in `THIRD_PARTY.md`.
 
-## Legal
-Unofficial fan project, not affiliated with or endorsed by Knowledge Adventure or any current rights holder.
-"My First Encyclopedia" and "LexiKIDS" are trademarks of their respective owners and are used here only to say
-which disc this works with. Do not share disc images. The code in this repository is MIT licensed (`LICENSE`);
-third-party parts are listed in `THIRD_PARTY.md`.
+## License
+MIT (`LICENSE`), for this project's own code only. It grants nothing in the original program or its files.
+
+My First Encyclopedia and LexiKIDS belong to their owners; Knowledge Adventure developed and published them.
+This project is not affiliated with or endorsed by them.
