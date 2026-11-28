@@ -15,8 +15,8 @@ TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libounce/switch2_rules
 
 APP_TITLE	:=	My First Encyclopedia
-APP_AUTHOR	:=	Stef-ZT
-APP_VERSION	:=	1.0.0
+APP_AUTHOR	:=	STEF-ZT
+APP_VERSION	:=	0.1.0
 TARGET		:=	myfirstencyclopedia
 
 REPO	:=	$(abspath $(TOPDIR)/..)
