@@ -1,0 +1,23 @@
+# Allowlist: everything is ignored except the paths below. Disc images, extracted game files, test folders (out/),
+# logs and screenshots must never be committed.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/LICENSE
+!/THIRD_PARTY.md
+!/licenses/
+!/docker/
+!/src/
+!/switch2/
+!/tools/
+!/Makefile.interp
+!/Makefile.linux
+__pycache__/
+*.pyc
+*.log
+*.iso
+*.bin
+*.cue
+*.img
+*.ppm

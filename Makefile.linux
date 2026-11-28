@@ -1,0 +1,15 @@
+# Linux test build (inside the lk-tools image, see docker/tools.Dockerfile): make -f Makefile.linux -j8
+CC = gcc
+CFLAGS = -std=gnu11 -O1 -g -Isrc -Iout/gen -fno-strict-aliasing -fwrapv -Wall -Wno-unused-function -DLK_LOG_STDERR -DLK_CALLSTATS
+GEN = $(wildcard out/gen/lk_gen_*.c)
+SRC = src/lk_rt.c src/lk_win16.c src/lk_snd.c src/lk_midi.c src/lk_kaload.c src/lk_cpu16.c src/lk_paint.c src/host_linux.c src/lk_vfs.c
+OBJ = $(patsubst %.c,out/linux/%.o,$(notdir $(GEN) $(SRC)))
+vpath %.c out/gen src
+out/linux/lexikids: $(OBJ)
+	$(CC) -rdynamic -o $@ $^ -lm
+out/linux/lk_gen_%.o: lk_gen_%.c out/gen/lk_gen.h src/lk_cpu.h
+	@mkdir -p out/linux
+	$(CC) $(CFLAGS) -w -c $< -o $@
+out/linux/%.o: %.c src/*.h
+	@mkdir -p out/linux
+	$(CC) $(CFLAGS) -c $< -o $@

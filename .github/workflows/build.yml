@@ -1,0 +1,30 @@
+# Builds myfirstencyclopedia.nro on every push and keeps the zip as a workflow artifact (releases are made by hand).
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  switch2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain image
+        run: docker build -t lk-switch2 -f docker/switch2.Dockerfile docker
+      - name: Build
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work/port -w /work/port/switch2 lk-switch2 \
+            bash -c 'export DEVKITPRO=/opt/devkitpro; make -j"$(nproc)"'
+      - name: Package
+        run: |
+          mkdir -p pkg/switch/myfirstencyclopedia
+          cp out/switch2/myfirstencyclopedia.nro pkg/switch/myfirstencyclopedia/
+          cp README.md LICENSE THIRD_PARTY.md pkg/
+          (cd pkg && zip -r ../myfirstencyclopedia-nx2.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: myfirstencyclopedia-nx2
+          path: myfirstencyclopedia-nx2.zip

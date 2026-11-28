@@ -1,0 +1,15 @@
+# Linux test build of the interpreter version (no generated code; ACER.EXE is read from the game folder):
+#   make -f Makefile.interp -j8   -> out/linux-interp/lexikids
+CC = gcc
+CFLAGS = -std=gnu11 -O2 -g -Isrc -fno-strict-aliasing -fwrapv -Wall -Wno-unused-function -DLK_LOG_STDERR -DLK_INTERP $(XCFLAGS)
+SRC = src/lk_rt.c src/lk_win16.c src/lk_snd.c src/lk_midi.c src/lk_kaload.c src/lk_cpu16.c src/lk_paint.c src/host_linux.c \
+      src/lk_cpu32.c src/lk_acer.c src/lk_vfs.c
+OBJ = $(patsubst %.c,out/linux-interp/%.o,$(notdir $(SRC)))
+vpath %.c src
+out/linux-interp/lexikids: $(OBJ)
+	$(CC) -rdynamic -o $@ $^ -lm
+out/linux-interp/%.o: %.c src/*.h src/*.inc
+	@mkdir -p out/linux-interp
+	$(CC) $(CFLAGS) -c $< -o $@
+# the interpreter loop: keep one indirect jump per handler (threaded dispatch), GCC would merge them otherwise
+out/linux-interp/lk_cpu32.o: CFLAGS += -fno-gcse -fno-crossjumping
