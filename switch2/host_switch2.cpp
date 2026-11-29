@@ -6,6 +6,10 @@
 // - sound: the waveOut mixer + MIDI synth at the audout rate (48 kHz) stereo -> audout;
 // - KALOAD: the engine's exit returns to lk_main, which runs Paint / restarts the engine as ACE.RET asks.
 // No sockets, no clock or CPU changes, no extra memory mappings.
+// - quitting (as the World Racing and New Vegas ports): started as an application (title takeover), the app asks the
+//   system to end its whole process (ISelfController::Exit), so every thread, the sound, the GPU and every service
+//   session close with it; nothing stays open inside the homebrew loader from one launch to the next. In applet mode
+//   (album) it still returns to the homebrew menu.
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +27,23 @@ extern "C" {
 #include "lk_host.h"
 #include "lk_win.h"
 int __wrap_pthread_detach(unsigned long) { return 0; }
+}
+
+extern "C" {
+extern u32 __nx_applet_exit_mode;
+NX_NORETURN void __libnx_exit(int rc);
+}
+
+// the end of the app: see the header comment
+[[noreturn]] void end_app(int code)
+{
+    fflush(nullptr);
+    if (appletGetAppletType() == AppletType_Application)
+    {
+        __nx_applet_exit_mode = 1;      // libnx: ISelfController::Exit after its own cleanup
+        __libnx_exit(code);
+    }
+    exit(code);
 }
 
 namespace {
@@ -538,7 +559,7 @@ int main(int argc, char** argv)
     if (R_FAILED(trc)) lk_log("[switch] hidSetTouchScreenOutputRanges: 0x%x (using the default range)", trc);
     hidInitializeTouchScreen();
     audio_init();
-    if (!vk_init()) { lk_log("[switch] no Vulkan: nothing can be shown"); host_exit(4); }
+    if (!vk_init()) { lk_log("[switch] no Vulkan: nothing can be shown"); end_app(4); }
     char err[512];
     if (!lk_boot(kDir, &g_img, &g_imglen, g_cmd, sizeof g_cmd, err, sizeof err))
     {
@@ -548,8 +569,7 @@ int main(int argc, char** argv)
                                "Copy your My First Encyclopedia or LexiKIDS disc image (.iso, or .cue + .bin)\n"
                                "into the same folder as the .nro file and start it again.");
         errorApplicationShow(&ec);
-        fflush(nullptr);
-        return 1;
+        end_app(1);
     }
     ueventCreate(&g_exit_event, false);
     // the recompiled program nests deeply: 16 MB of stack on a thread of its own, on core 0 like the main thread
@@ -558,10 +578,10 @@ int main(int argc, char** argv)
         R_FAILED(threadStart(&g_guest_thread)))
     {
         lk_log("[switch] cannot start the program thread");
-        return 4;
+        end_app(4);
     }
     waitSingle(waiterForUEvent(&g_exit_event), -1);
-    lk_log("[switch] back to the homebrew menu (%d)", g_exit_code);
-    fflush(nullptr);
-    return g_exit_code;
+    lk_log("[switch] quit (%d): %s", g_exit_code,
+           appletGetAppletType() == AppletType_Application ? "the app's process ends (application)" : "back to the homebrew menu (applet mode)");
+    end_app(g_exit_code);
 }

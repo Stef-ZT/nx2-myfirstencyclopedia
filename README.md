@@ -38,7 +38,8 @@ Keep one disc image per folder. The image is only read, never changed.
 
 ### Run
 
-Start hbmenu through kaiHEN, then pick **My First Encyclopedia**.
+Start hbmenu through kaiHEN with title takeover (hold R while starting a game), then pick **My First Encyclopedia**.
+Quitting ends the app completely and returns to the HOME menu, so nothing stays open between launches.
 
 | Input | Action |
 | --- | --- |
