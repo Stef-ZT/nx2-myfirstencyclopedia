@@ -57,6 +57,8 @@ Pictures saved in Paint are in `sdmc:/switch/myfirstencyclopedia/BILDER/`. To up
 
 If something goes wrong, `sdmc:/switch/myfirstencyclopedia/myfirstencyclopedia.log` has the log of the last run.
 
+If you have questions or find a bug, please open an issue.
+
 ## Building from source
 
 Needs Linux with Docker.
